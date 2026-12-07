@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Pre-release (0.0.5).** All five skills are written. None has yet been run against a live site; testing is the next step. Nothing has been tested against a live site yet.
+> **Pre-release (0.0.6).** All five skills are written, with a plain-SSH route and a guard hook. First live runs on a test site are under way.
 
 ## Install (once the repository is public)
 
@@ -38,19 +38,23 @@ You can also just ask, for example "how is the shop site doing?". Claude picks t
 
 ## Where it runs
 
-- **Claude Code:** everything. The WP-CLI skills need `wp` on your computer and SSH access to the site (or a local site).
+- **Claude Code:** everything. The WP-CLI skills need SSH access to a server that has WP-CLI (nothing to install on your computer, Windows included), or `wp` on your computer for a local site or an `@alias`.
 - **Cowork:** the plugin installs there too (it has no `bin/` folder). The link audit works wherever the site's MCP server can be added. The WP-CLI skills work only where Cowork can run `wp` against your site; otherwise use them from Claude Code. Not yet tested in Cowork.
-- **Needs:** WP-CLI 2.x; for the link audit, the MCP Adapter plugin on the site and Node.js on your computer (for `npx`); for `cache-purge` with WP Rocket, the WP Rocket CLI package on the server.
+- **Needs:** WP-CLI 2.x on the server (SSH route) or on your computer (alias route); for the link audit, the MCP Adapter plugin on the site (and Node.js on your computer only for the HTTP route); for `cache-purge` with WP Rocket, the WP Rocket CLI package on the server.
 
 ## How it reaches your site
 
 Run `/wp-ops:connect-site`, or just ask Claude to connect a site. Each site gets a short label, used in two places:
 
-- **WP-CLI** (main route): an alias `@<label>` in your `~/.wp-cli/config.yml`, over SSH or to a local site. Used by the health brief, the update routine and the cache purge.
-- **MCP Adapter** (links only): an MCP server `wp-<label>` that you add with `claude mcp add`, using an application password you type into your own terminal. Used only by the link audit, on sites that have the Tessory Link Monitor.
+- **WP-CLI** (health brief, update routine, cache purge), by one of two routes:
+  - **SSH:** Claude runs the server's own WP-CLI over SSH, with the PHP version your site runs on, so plugins that need a newer PHP than the host's WP-CLI default still load. The site's address, server folder and PHP binary go in `~/.wp-ops/sites.json` on your computer, after you say yes.
+  - **Alias:** an `@<label>` alias in your `~/.wp-cli/config.yml`, when WP-CLI is on your computer.
+- **MCP Adapter** (link audit only, on sites with the Tessory Link Monitor): an MCP server `wp-<label>` that you add with `claude mcp add`. Over SSH it runs the MCP Adapter's own WP-CLI server, with no application password; without SSH, it uses an application password you type into your own terminal.
 
-Your connection details stay in your own WP-CLI, SSH and Claude Code configuration. WP Ops stores none of them.
+Your connection details stay in your own SSH, WP-CLI and Claude Code configuration and in `~/.wp-ops/sites.json`. None of them is a secret, and WP Ops stores none of them in the plugin. See [references/routes.md](references/routes.md).
 
 ## Safety
 
-All skills follow [references/safety-rules.md](references/safety-rules.md): read-only by default, a named site, a backup check before changes, a health check after, site content treated as data rather than instructions, no credentials in chat, and a fixed list of commands that are never run.
+All skills follow [references/safety-rules.md](references/safety-rules.md): read-only by default, a named site, WP-CLI only with the site's own PHP, a backup check before changes, a health check after, site content treated as data rather than instructions, no credentials in chat, and a fixed list of commands that are never run.
+
+In Claude Code, a **guard hook** (`hooks/guard.sh`) backs that list up: while WP Ops is enabled, it refuses `wp db`, `wp eval`, `wp eval-file`, `wp shell`, `wp search-replace`, `wp user` changes, plugin and theme deletion and `wp core download --force` in any shell command Claude runs, by either route. You can still run them yourself in your own terminal. To switch the guard off for one session, start Claude Code with `WP_OPS_GUARD=off` set in its environment.

@@ -10,11 +10,11 @@ Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md` throughout. **This ski
 ## Needs
 
 - The **Tessory Link Monitor** plugin on the site. It has already checked every link; this skill reads its results and never checks links itself.
-- The site connected through the **MCP Adapter** as the MCP server `wp-<label>` (the `connect-site` skill, Step 3), signed in as a user who can see the Link Monitor's Links screen (Editors and Administrators by default).
+- The site connected through the **MCP Adapter** as the MCP server `wp-<label>` (the `connect-site` skill, Step 4): over SSH (the MCP Adapter's own WP-CLI server) or over HTTP (an application password), signed in as a user who can see the Link Monitor's Links screen (Editors and Administrators by default).
 
 ## Step 1: which site, and is everything there
 
-1. Pick the MCP server `wp-<label>` for the site the user named; ask if there is more than one and they named none. If there is none, stop and offer `connect-site`.
+1. Pick the MCP server `wp-<label>` for the site the user named; ask if there is more than one and they named none. If there is none, or it does not start (over SSH, the most common causes are a key the SSH program cannot use, or a PHP notice on standard output), stop and offer `connect-site`.
 2. Call its `mcp-adapter-discover-abilities` tool. Both of these must be listed:
    - `tessory/list-broken-links`
    - `tessory/get-link-context`

@@ -1,0 +1,17 @@
+{
+  "description": "WP Ops guard: refuses the WP-CLI commands that safety rule 7 puts outside WP Ops, in any shell command, while the plugin is enabled.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
