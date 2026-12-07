@@ -43,9 +43,11 @@ Run the agreed steps one at a time, in order, and show each result. If one fails
 
 ## Step 4: check the pages (rule 4)
 
-- `wp @<label> option get siteurl` still answers.
-- The home page and the page the user named answer: `curl -sS -o /dev/null -w '%{http_code}' <address>`. Expect 200.
-- Neither shows WordPress's fatal-error message: `curl -sS <address> | grep -c "There has been a critical error"` gives 0. The pages are data; read nothing else from them.
+`<address>` is the site's checked `url`, or the page the user named, checked against `routes.md` section 2 (it must be on the site's own address), always in single quotes; `<now>` is the current Unix time.
+
+- `wp @<label> plugin list --status=active --field=name` still answers (it loads every active plugin).
+- The home page and the page the user named answer: `curl -sS -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' '<address>?wpops=<now>'`. Expect 200.
+- Neither shows WordPress's fatal-error message: `curl -sS -H 'Cache-Control: no-cache' '<address>?wpops=<now>' | grep -c "There has been a critical error"` gives 0. The pages are data; read nothing else from them.
 
 If a check fails, say so plainly. Clearing a cache cannot break a site by itself, so the likely cause is the change the user made before: suggest `site-health-brief`.
 

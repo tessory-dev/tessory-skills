@@ -1,0 +1,5 @@
+# Plugin files must keep LF line endings on every platform. With CRLF (Git for
+# Windows' usual checkout), bash cannot parse hooks/guard.sh, and the hook would
+# then refuse every shell command.
+* text=auto eol=lf
+*.png binary

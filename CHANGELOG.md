@@ -2,6 +2,19 @@
 
 ## wp-ops
 
+### 0.0.7 — fixes from the first security review (8 Dec 2026, Ops pack session 6)
+
+- **Line endings:** `.gitattributes` keeps every file LF. With a CRLF checkout (Git for Windows' usual setting), bash could not parse `guard.sh` and the hook refused every shell command, `WP_OPS_GUARD=off` included. CI now fails on CR or non-ASCII characters in hook files.
+- **Rule 2:** a command no skill lists is left for the user to run in their own terminal; Claude does not run it even after a yes.
+- **Secrets (rule 6):** never read `wp-config.php`, `wp config list`, `wp config get` beyond `WP_DEBUG`/`WP_DEBUG_DISPLAY`, `wp option list` or unnamed options, `~/.claude.json` or `claude mcp get`. `connect-site` warns that the HTTP route's application password sits in plain text in Claude Code's configuration and the shell history.
+- **Guard hook:** scans only the command (no false positives from descriptions); catches `wp-cli`, `wp.bat`, `.phar` paths with backslashes, quoted paths with spaces and a forbidden word anywhere in the same command; also refuses `--exec`/`--require`, `wp config` listing, changes and secrets, option listing and changes, `package install`, `cli update`, `super-admin`, `site empty`, installs from URLs or zips, and reading `wp-config.php`; allows `wp user --help`. 85 tests.
+- **Ability guard (new, `hooks/abilities.sh`):** a site's MCP server may run only `tessory/list-broken-links` and `tessory/get-link-context`; fails closed. 9 tests.
+- **Preflight:** a guard check (`: wp @wpops-canary db` must be refused), so a hook that silently fails open is noticed.
+- **Health checks:** past page caches (`Cache-Control: no-cache` and a `?wpops=<time>` query), the admin (`/wp-admin/` must give 302, never 500), and `plugin list --status=active` to load every plugin; addresses from the checked `url` only, in single quotes. Rule 4 now says exactly this.
+- **safe-update:** the UpdraftPlus record must show `success` 1 and no `errors`; reinstalling an old version is offered only if the plugin's checksums passed before the update (so it is the WordPress.org plugin of that name), with a warning that it does not undo database changes; `core update-db` gets its own yes.
+- **Value checks:** stricter per field (no leading `-`, a fixed SSH program, PHP and WP-CLI path shapes, URLs without query strings; slugs never start with `-`).
+- WP-CLI runs through the Bash tool only (PowerShell drops `@alias`). Rule 5 names MCP results and server errors; rule 7 forbids editing the hooks or settings to get round them.
+
 ### 0.0.6 — the plain-SSH route and the guard hook (8 Dec 2026, Ops pack session 6)
 
 - New `references/routes.md`: every `wp @<label> …` in the skills runs by the site's route. The new **SSH route** runs the server's own WP-CLI over SSH (`ssh -o BatchMode=yes <host> "cd <path> && <php> -d display_errors=stderr <wp-cli> …"`), so nothing has to be installed on the user's computer (Windows included). WP-CLI runs with the **same PHP as the site** (hosts often default WP-CLI to an older PHP, and plugins needing a newer one then fail), and PHP notices go to standard error so JSON output stays clean. A preflight per session checks the PHP version and the site address. Site details (no secrets) live in the user's `~/.wp-ops/sites.json`, written by `connect-site` only after a yes. Every value that goes into a command is checked against a strict character set first.
