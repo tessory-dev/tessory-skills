@@ -2,6 +2,11 @@
 
 ## wp-ops
 
+### 0.0.3 — the link audit (7 Dec 2026, Ops pack session 3)
+
+- `link-audit` written on the Link Monitor's two read-only abilities, through the MCP Adapter: a check that both abilities are present, up to 10 pages of failing links, triage into Gone / Moved / Server trouble (Unconfirmed and Blocked on request) ranked by uses and age, the places behind the ten most-used, and a plain report with one suggested fix each. Advice only; it never opens the failing addresses itself.
+- `connect-site`: the dedicated `claude-ops` user needs only the Editor role (the abilities' capability is `edit_others_posts` by default), not an administrator.
+
 ### 0.0.2 — connecting sites and the health brief (7 Dec 2026, Ops pack session 2)
 
 - New `connect-site` skill: a set-up guide for a WP-CLI alias `@<label>` (SSH or local) and, for sites with the Tessory Link Monitor, an MCP Adapter server `wp-<label>` added by the user with `claude mcp add`. No credentials in the chat or the plugin.
