@@ -1,0 +1,15 @@
+{
+  "name": "wp-ops",
+  "displayName": "WP Ops",
+  "version": "0.0.1",
+  "description": "WordPress operations for Claude Code and Cowork: site health brief, broken-link audit, safe update routine and cache purge playbook. Read-only by default.",
+  "author": {
+    "name": "Tessory",
+    "email": "hello@tessory.app",
+    "url": "https://tessory.app"
+  },
+  "homepage": "https://tessory.app",
+  "repository": "https://github.com/tessory-dev/tessory-skills",
+  "license": "MIT",
+  "keywords": ["wordpress", "wp-cli", "site-health", "broken-links", "maintenance", "abilities", "mcp"]
+}

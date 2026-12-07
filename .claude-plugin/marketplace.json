@@ -1,0 +1,15 @@
+{
+  "name": "tessory-skills",
+  "description": "Tessory's skills and plugins for Claude Code and Cowork.",
+  "owner": {
+    "name": "Tessory",
+    "email": "hello@tessory.app"
+  },
+  "plugins": [
+    {
+      "name": "wp-ops",
+      "source": "./plugins/wp-ops",
+      "description": "WordPress operations for Claude: a site health brief, a broken-link audit, a safe update routine and a cache purge playbook. Read-only by default; anything that changes a site needs your confirmation and a backup check first."
+    }
+  ]
+}

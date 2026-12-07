@@ -1,0 +1,34 @@
+name: Validate plugins
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate the marketplace and its plugins
+        run: claude plugin validate . --strict
+
+      - name: Check every skill has name and description frontmatter
+        run: |
+          status=0
+          for f in plugins/*/skills/*/SKILL.md; do
+            head -n 10 "$f" | grep -q '^name: ' || { echo "Missing name: $f"; status=1; }
+            head -n 10 "$f" | grep -q '^description: ' || { echo "Missing description: $f"; status=1; }
+          done
+          exit $status
