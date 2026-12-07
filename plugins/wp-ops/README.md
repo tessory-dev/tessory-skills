@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Pre-release (0.0.3).** `connect-site`, `site-health-brief` and `link-audit` are written; the other skills are placeholders until the sessions shown. Nothing has been tested against a live site yet.
+> **Pre-release (0.0.4).** `connect-site`, `site-health-brief`, `link-audit` and `safe-update` are written; `cache-purge` is a placeholder until session 5. Nothing has been tested against a live site yet.
 
 ## Install (once the repository is public)
 
@@ -19,7 +19,7 @@ In Claude Code 2.1.275 or later:
 | `connect-site` | No (it can add lines to your own WP-CLI config, if you say yes) | Claude may suggest it | Session 2 (written) |
 | `site-health-brief` | No | Claude may suggest it | Session 2 (written) |
 | `link-audit` | No | Claude may suggest it; needs the Tessory Link Monitor | Session 3 (written) |
-| `safe-update` | Yes, one item at a time, after confirmation and a backup check | Only when you run `/wp-ops:safe-update` | Session 4 |
+| `safe-update` | Yes, one item at a time, after confirmation and a backup check | Only when you run `/wp-ops:safe-update` | Session 4 (written) |
 | `cache-purge` | Clears caches only, after confirmation | Only when you run `/wp-ops:cache-purge` | Session 5 |
 
 ## How it reaches your site

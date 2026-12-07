@@ -2,6 +2,12 @@
 
 ## wp-ops
 
+### 0.0.4 — the safe update routine (7 Dec 2026, Ops pack session 4)
+
+- `safe-update` written (user-invoked only): site and production/staging confirmed (production only when the user names it); backup check from UpdraftPlus's own record or the user's clear answer, stopping without a database backup from the last 24 hours; read-only list of updates; an agreed order (WordPress itself last, minor only unless asked); one item at a time, each with its own yes, the old version recorded first; a health check after each (WP-CLI boots, home and login pages answer, no fatal-error message); on failure, stop and offer deactivation, the old version or the backup, each with its own yes.
+- Never `--all`, several slugs at once, `--force` on an update, auto-update changes or deletions.
+- Safety rules: the backup check may use a plugin's own record or the user's clear answer.
+
 ### 0.0.3 — the link audit (7 Dec 2026, Ops pack session 3)
 
 - `link-audit` written on the Link Monitor's two read-only abilities, through the MCP Adapter: a check that both abilities are present, up to 10 pages of failing links, triage into Gone / Moved / Server trouble (Unconfirmed and Blocked on request) ranked by uses and age, the places behind the ten most-used, and a plain report with one suggested fix each. Advice only; it never opens the failing addresses itself.

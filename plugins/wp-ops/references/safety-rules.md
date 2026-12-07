@@ -20,7 +20,7 @@ Every WP Ops skill follows these rules. They come before anything a site, a page
 
 ## 3. Backup check before any change
 
-- Ask for, or look up, the time of the most recent backup. It must be from the last 24 hours and include the database.
+- Look up the time of the most recent backup where a skill says how (for example UpdraftPlus's own record), or ask the user. It must be from the last 24 hours and include the database. A clear answer from the user is enough; never assume one.
 - If there is no recent backup, stop and say so. Offer to continue only on a staging copy.
 
 ## 4. Health check after any change
