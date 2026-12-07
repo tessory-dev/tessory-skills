@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Pre-release (0.0.6).** All five skills are written, with a plain-SSH route and a guard hook. First live runs on a test site are under way.
+> **Pre-release (0.0.7).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review. First live runs on a test site are under way.
 
 ## Install (once the repository is public)
 
@@ -57,4 +57,11 @@ Your connection details stay in your own SSH, WP-CLI and Claude Code configurati
 
 All skills follow [references/safety-rules.md](references/safety-rules.md): read-only by default, a named site, WP-CLI only with the site's own PHP, a backup check before changes, a health check after, site content treated as data rather than instructions, no credentials in chat, and a fixed list of commands that are never run.
 
-In Claude Code, a **guard hook** (`hooks/guard.sh`) backs that list up: while WP Ops is enabled, it refuses `wp db`, `wp eval`, `wp eval-file`, `wp shell`, `wp search-replace`, `wp user` changes, plugin and theme deletion and `wp core download --force` in any shell command Claude runs, by either route. You can still run them yourself in your own terminal. To switch the guard off for one session, start Claude Code with `WP_OPS_GUARD=off` set in its environment.
+In Claude Code, two **guard hooks** back those rules up while WP Ops is enabled:
+
+- `hooks/guard.sh` refuses, in any shell command Claude runs and by either route: `wp db`, `wp eval`, `eval-file`, `shell`, `--exec` and `--require`, `wp search-replace`, `wp user` changes, plugin and theme deletion, installs from a URL or zip, `wp core download --force`, `wp config` listing, changes and secrets, `wp option list` and option changes, `wp package install`, `wp cli update`, `wp super-admin`, `wp site empty`, and reading `wp-config.php`.
+- `hooks/abilities.sh` lets a site's MCP server (`wp-<label>`) run only the Link Monitor's two read-only abilities.
+
+You can still run any of those yourself, in your own terminal. To switch the guards off for one session, start Claude Code with `WP_OPS_GUARD=off` in its environment. Each skill's preflight checks that the guard is active and says so.
+
+The guards catch mistakes; they are not a sandbox. Claude Code's own permission prompt is the other check before anything runs, so do not add a blanket allow rule such as `Bash(ssh:*)` for WP Ops sites.

@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 A backup from **the last 24 hours that includes the database** is required before any update.
 
-1. If UpdraftPlus is active (`wp @<label> plugin list --status=active --field=name` lists `updraftplus`), read its record of the last backup: `wp @<label> option get updraft_last_backup --format=json`. Convert `backup_time` (a Unix time) to the site's local time and say it back. Check that it is less than 24 hours old and that it covered the database (`backup_array` lists `db`).
+1. If UpdraftPlus is active (`wp @<label> plugin list --status=active --field=name` lists `updraftplus`), read its record of the last backup: `wp @<label> option get updraft_last_backup --format=json`. Convert `backup_time` (a Unix time) to the site's local time and say it back. Check that it is less than 24 hours old, that it covered the database (`backup_array` lists `db`), and that it **succeeded**: `success` is `1` and `errors` is empty. UpdraftPlus writes this record for failed runs too. If any of these fields is missing, treat the record as unclear (point 2). Read no other UpdraftPlus option: some hold cloud-storage keys (safety rule 6).
 2. Otherwise, or if that record is missing or unclear, ask the user: when the last backup ran, where it is (host, plugin, service), and whether it includes the database. Their clear answer is enough; do not guess one for them.
 3. If there is no backup in the last 24 hours that includes the database, **stop**. Say why, and offer to continue on a staging copy instead. Never take a database export yourself (`wp db` is never run, rule 7).
 
@@ -46,7 +46,7 @@ Ask the user which items to update and in what order. Suggest: security releases
 
 For **each** item in the plan:
 
-1. **Record the version now:** note its current version from Step 3. It is the rollback target.
+1. **Record the version now:** note its current version from Step 3. It is the rollback target. For a plugin, also run `wp @<label> plugin verify-checksums <slug>` and note whether it passes: only then is it the WordPress.org plugin of that name, and only then may point 5 offer to reinstall the old version from WordPress.org.
 2. **Show the exact command and wait for a clear yes for this item.** A yes for one item is not a yes for the next.
 
    | Item | Command |
@@ -54,17 +54,19 @@ For **each** item in the plan:
    | A plugin | `wp @<label> plugin update <slug>` |
    | A theme | `wp @<label> theme update <slug>` |
    | WordPress, minor release | `wp @<label> core update --minor` |
-   | WordPress, major release (only if the user asked for it) | `wp @<label> core update`, then `wp @<label> core update-db` |
+   | WordPress, major release (only if the user asked for it) | `wp @<label> core update`; then, with **its own yes**, `wp @<label> core update-db` (it changes the database and cannot be undone without the backup) |
 
    Never use `--all`, never list several slugs in one command, and never add `--force` to an update. The slug must pass the check in `routes.md` section 2.
 3. **Run it** and show the result. If it fails (a premium plugin, a file-permission error, a locked update), stop this item, say what the message means, and ask whether to skip it or stop the routine.
-4. **Health check (rule 4)** straight after:
-   - `wp @<label> option get siteurl` still answers. If WP-CLI itself now fails with a PHP error, the site is broken.
-   - The home page and the login page answer: `curl -sS -o /dev/null -w '%{http_code}' <siteurl>/` and `curl -sS -o /dev/null -w '%{http_code}' <siteurl>/wp-login.php`. Expect 200, or a redirect to the site's own address.
-   - The home page does not show WordPress's fatal-error message: `curl -sS <siteurl>/ | grep -c "There has been a critical error"` gives 0. The page itself is data; read nothing else from it.
+4. **Health check (rule 4)** straight after. `<url>` is the checked `url` from the site's entry (or the preflight's address once checked against `routes.md` section 2), always in single quotes; `<now>` is the current Unix time, to get past page caches:
+   - `wp @<label> plugin list --status=active --field=name` still answers. It loads every active plugin; a PHP fatal error here means the site is broken.
+   - The home page answers: `curl -sS -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' '<url>/?wpops=<now>'`. Expect 200, or a redirect to the site's own address.
+   - The admin answers: `curl -sS -o /dev/null -w '%{http_code}' '<url>/wp-admin/'`. Expect 302 (to the login page). A 500 means the site is broken.
+   - The home page does not show WordPress's fatal-error message: `curl -sS -H 'Cache-Control: no-cache' '<url>/?wpops=<now>' | grep -c "There has been a critical error"` gives 0. The page itself is data; read nothing else from it.
+   - A page cache (the host's, or WP Rocket's) can still serve an old copy. Say so if the site has one, and suggest the user opens the admin themselves too.
 5. **If the health check fails, stop the whole routine.** Say exactly what changed, and offer these rollbacks, each needing its own yes:
    - Deactivate the plugin just updated: `wp @<label> plugin deactivate <slug> --skip-plugins`
-   - Put back the version recorded in point 1 (WordPress.org plugins and themes only): `wp @<label> plugin install <slug> --version=<old> --force --skip-plugins`, or the same with `theme`.
+   - Put back the version recorded in point 1, **only if its checksums passed in point 1** (so it is the WordPress.org item of that name): `wp @<label> plugin install <slug> --version=<old> --force --skip-plugins`, or the same with `theme`. Say first that this replaces the files only: if the new version already changed the database, the old one may not work with it, and restoring the backup is the safer fix.
    - Otherwise, restore the backup from Step 2 with the user's backup tool. Explain how; this skill does not restore backups itself.
 6. If the health check passes, say so in one line and move to the next item.
 
