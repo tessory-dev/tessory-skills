@@ -2,6 +2,12 @@
 
 ## wp-ops
 
+### 0.0.5 — the cache purge, commands and where it runs (7 Dec 2026, Ops pack session 5)
+
+- `cache-purge` written (user-invoked only): detects Elementor, WP Rocket, the WP Rocket CLI package and the object cache (read-only); an agreed plan in order (Elementor `flush-css`, then WP Rocket `clean --confirm` and `preload`, then `cache flush`), with warnings for a missing WP Rocket CLI package, a shared object cache, and CDN or host caches it cannot reach; one step at a time; page checks after. No settings changes and no installs.
+- README: the five slash commands, and where the pack runs (Claude Code, Cowork) and what it needs.
+- All five skills now written; live testing comes next.
+
 ### 0.0.4 — the safe update routine (7 Dec 2026, Ops pack session 4)
 
 - `safe-update` written (user-invoked only): site and production/staging confirmed (production only when the user names it); backup check from UpdraftPlus's own record or the user's clear answer, stopping without a database backup from the last 24 hours; read-only list of updates; an agreed order (WordPress itself last, minor only unless asked); one item at a time, each with its own yes, the old version recorded first; a health check after each (WP-CLI boots, home and login pages answer, no fatal-error message); on failure, stop and offer deactivation, the old version or the backup, each with its own yes.

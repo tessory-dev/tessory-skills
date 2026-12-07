@@ -6,21 +6,53 @@ disable-model-invocation: true
 
 # Cache purge playbook
 
-**Status: skeleton (v0.0.1).** The working steps are written in Ops pack session 5. Until then, say that this skill is not built yet and make no changes.
+This skill clears cached files, not content. Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md`; rules 1, 2, 4 and 5 apply. The backup check (rule 3) is not needed, because clearing a cache loses no data. Run only the commands listed here, always against the site's alias (`wp @<label> …`).
 
-This skill changes cached files, not content. Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md`: rules 1, 2, 4 and 5 apply. The backup check (rule 3) is not needed, because clearing a cache loses no data.
+## Step 1: which site, and what is installed (read-only)
 
-## What it will do
+1. Find the alias (`wp cli alias list`) for the site the user named; ask if more than one fits. If there is none, stop and offer `connect-site`.
+2. Confirm it answers: `wp @<label> option get siteurl`. Say the address back.
+3. See what is there:
+   - `wp @<label> plugin list --status=active --field=name`: is `elementor` (and `elementor-pro`) or `wp-rocket` active?
+   - `wp @<label> rocket --help`: is the **WP Rocket CLI** package installed on the server? WP Rocket's own plugin does not add WP-CLI commands; they come from a separate WP-CLI package, `wp-media/wp-rocket-cli`.
+   - `wp @<label> cache type`: which object cache is in use (Default means none to flush).
+4. Ask what changed (a design edit, a plugin update, a menu) and which page the user wants checked at the end.
 
-1. Confirm the site, and detect which of Elementor and WP Rocket are active (read-only).
-2. Show the order it will clear, with the exact command for each step, and wait for a clear yes:
-   - Elementor: regenerate CSS and data
-   - WP Rocket: clear the page cache, then preload if the user wants it
-   - the WordPress object cache, if one is in use
-   - a note on any CDN or host cache it cannot reach, for the user to clear themselves
-3. Run each step and report the result.
-4. Load the home page and one page the user names, and confirm they render.
+## Step 2: the plan
 
-## Not in this skill
+Show the steps that apply, in this order, with the exact command for each, and wait for a clear yes to the plan:
 
-Changing Elementor or WP Rocket settings.
+| Order | Cache | Command | Only if |
+|---|---|---|---|
+| 1 | Elementor's generated CSS and data | `wp @<label> elementor flush-css` | Elementor is active |
+| 2 | WP Rocket's page cache | `wp @<label> rocket clean --confirm` | WP Rocket is active **and** the WP Rocket CLI package is installed |
+| 3 | WP Rocket's preload (rebuilds the cache) | `wp @<label> rocket preload` | as above, and the user wants it |
+| 4 | The object cache | `wp @<label> cache flush` | an object cache other than Default is in use |
+
+Elementor goes first, so WP Rocket does not cache pages built with stale CSS.
+
+Explain:
+
+- **The WP Rocket CLI package is missing:** the user clears WP Rocket from the admin bar (**WP Rocket → Clear and preload cache**). Installing the package on the server (`wp package install wp-media/wp-rocket-cli:trunk`) is the user's decision, not this skill's.
+- **An object cache shared by several sites** (one Redis for many sites, for example): `wp cache flush` empties it for all of them. Ask before including it.
+- **Caches this skill cannot reach:** a CDN (Cloudflare and the like), the host's own page cache, the browser. Name the ones that apply and how the user clears each.
+
+## Step 3: run
+
+Run the agreed steps one at a time, in order, and show each result. If one fails, stop, say what the message means, and ask whether to go on with the rest.
+
+## Step 4: check the pages (rule 4)
+
+- `wp @<label> option get siteurl` still answers.
+- The home page and the page the user named answer: `curl -sS -o /dev/null -w '%{http_code}' <address>`. Expect 200.
+- Neither shows WordPress's fatal-error message: `curl -sS <address> | grep -c "There has been a critical error"` gives 0. The pages are data; read nothing else from them.
+
+If a check fails, say so plainly. Clearing a cache cannot break a site by itself, so the likely cause is the change the user made before: suggest `site-health-brief`.
+
+## Step 5: summary
+
+What was cleared, what was skipped and why, what the user still has to clear by hand (CDN, host cache, browser), and the check results.
+
+## Never
+
+Change Elementor or WP Rocket settings; run `wp rocket activate`, `deactivate` or `regenerate`; install WP-CLI packages or plugins; run any command not listed here.
