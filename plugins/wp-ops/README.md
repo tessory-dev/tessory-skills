@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Skeleton (0.0.1).** The skills below are placeholders. They are built in the sessions shown.
+> **Pre-release (0.0.2).** `connect-site` and `site-health-brief` are written; the other skills are placeholders until the sessions shown. Nothing has been tested against a live site yet.
 
 ## Install (once the repository is public)
 
@@ -16,14 +16,20 @@ In Claude Code 2.1.275 or later:
 
 | Skill | Changes the site? | How it runs | Built in |
 |---|---|---|---|
-| `site-health-brief` | No | Claude may suggest it | Session 4 |
+| `connect-site` | No (it can add lines to your own WP-CLI config, if you say yes) | Claude may suggest it | Session 2 (written) |
+| `site-health-brief` | No | Claude may suggest it | Session 2 (written) |
 | `link-audit` | No | Claude may suggest it; needs the Tessory Link Monitor | Session 3 |
 | `safe-update` | Yes, one item at a time, after confirmation and a backup check | Only when you run `/wp-ops:safe-update` | Session 4 |
 | `cache-purge` | Clears caches only, after confirmation | Only when you run `/wp-ops:cache-purge` | Session 5 |
 
 ## How it reaches your site
 
-Core WordPress abilities through the WordPress MCP Adapter, and WP-CLI where a skill needs it. The Link Monitor's abilities are used only when that plugin is installed. Connection set-up is written in session 2.
+Run `/wp-ops:connect-site`, or just ask Claude to connect a site. Each site gets a short label, used in two places:
+
+- **WP-CLI** (main route): an alias `@<label>` in your `~/.wp-cli/config.yml`, over SSH or to a local site. Used by the health brief, the update routine and the cache purge.
+- **MCP Adapter** (links only): an MCP server `wp-<label>` that you add with `claude mcp add`, using an application password you type into your own terminal. Used only by the link audit, on sites that have the Tessory Link Monitor.
+
+Your connection details stay in your own WP-CLI, SSH and Claude Code configuration. WP Ops stores none of them.
 
 ## Safety
 

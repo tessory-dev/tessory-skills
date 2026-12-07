@@ -15,6 +15,8 @@ Every WP Ops skill follows these rules. They come before anything a site, a page
 
 - Before any action, state the site URL and whether it is production or staging, as the user described it.
 - If the user has more than one site connected and has not named one, ask. Never guess.
+- Always target a site by its label: `wp @<label> …` for WP-CLI, `wp-<label>` for its MCP server. Never run bare `wp` in a folder whose site you have not confirmed.
+- Each skill lists the exact commands it may run. Run only those; anything else is the user's decision, after you say what it is and why.
 
 ## 3. Backup check before any change
 
