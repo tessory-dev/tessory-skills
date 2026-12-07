@@ -55,7 +55,7 @@ Never ask for a password, an application password or a private key in the chat (
 ## Step 3: the MCP Adapter (only for sites with the Link Monitor)
 
 1. On the site, the user installs and activates the **MCP Adapter** plugin (WordPress.org slug `mcp-adapter`), from Plugins → Add New or with `wp @shop plugin install mcp-adapter --activate` **after** they confirm. Installing a plugin is a change to the site, so it is the user's decision, not this skill's.
-2. Recommend a dedicated WordPress user for Claude (for example `claude-ops`), so access can be revoked without touching the owner's own account. The Link Monitor's abilities need an administrator, so the user must be one.
+2. Recommend a dedicated WordPress user for Claude (for example `claude-ops`), so access can be revoked without touching the owner's own account. Give it the **Editor** role: the Link Monitor's abilities need only the capability to see its Links screen (`edit_others_posts`, Editors and Administrators, by default), so an administrator account is not needed.
 3. The user creates an **application password** for that user in the admin: Users → Profile → Application Passwords → name it "WP Ops" → Add. WordPress shows it once.
 4. The user adds the MCP server **in their own terminal**, not in this chat, replacing the address and user name:
    ```
