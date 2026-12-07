@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Safe update routine
 
-**This skill changes a site.** Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md` exactly; rules 1–4 apply to every step. Run only the commands listed here, always against the site's alias (`wp @<label> …`).
+**This skill changes a site.** Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md` exactly; rules 1–4 apply to every step. Run only the commands listed here. Each is written `wp @<label> …` and run by the site's route, as `${CLAUDE_PLUGIN_ROOT}/references/routes.md` says.
 
 ## Step 1: which site, and is it safe to start
 
-1. Find the alias (`wp cli alias list`) for the site the user named; ask if more than one fits. If there is none, stop and offer `connect-site`.
-2. Confirm it answers: `wp @<label> option get siteurl`. Say the address back to the user.
-3. Ask whether it is **production** or **staging**. On production, recommend running the same updates on staging first. Go on with production only after the user says so in words that name production.
+1. Find the site the user named (`routes.md` section 1); ask if more than one fits. If there is none, stop and offer `connect-site`.
+2. Run the preflight (`routes.md` section 4) and say the address back to the user. **Never update under a PHP version that differs from the site's:** if the preflight's PHP check fails, or WP-CLI ends in a PHP fatal error, stop. Say the recorded PHP version and ask the user to confirm the site still runs on it (their hosting panel); if they are unsure, stop.
+3. Ask whether it is **production** or **staging**, even if the site's entry says so. On production, recommend running the same updates on staging first. Go on with production only after the user says so in words that name production.
 
 ## Step 2: backup check (rule 3)
 
@@ -56,7 +56,7 @@ For **each** item in the plan:
    | WordPress, minor release | `wp @<label> core update --minor` |
    | WordPress, major release (only if the user asked for it) | `wp @<label> core update`, then `wp @<label> core update-db` |
 
-   Never use `--all`, never list several slugs in one command, and never add `--force` to an update.
+   Never use `--all`, never list several slugs in one command, and never add `--force` to an update. The slug must pass the check in `routes.md` section 2.
 3. **Run it** and show the result. If it fails (a premium plugin, a file-permission error, a locked update), stop this item, say what the message means, and ask whether to skip it or stop the routine.
 4. **Health check (rule 4)** straight after:
    - `wp @<label> option get siteurl` still answers. If WP-CLI itself now fails with a PHP error, the site is broken.

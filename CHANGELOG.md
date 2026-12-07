@@ -2,6 +2,14 @@
 
 ## wp-ops
 
+### 0.0.6 — the plain-SSH route and the guard hook (8 Dec 2026, Ops pack session 6)
+
+- New `references/routes.md`: every `wp @<label> …` in the skills runs by the site's route. The new **SSH route** runs the server's own WP-CLI over SSH (`ssh -o BatchMode=yes <host> "cd <path> && <php> -d display_errors=stderr <wp-cli> …"`), so nothing has to be installed on the user's computer (Windows included). WP-CLI runs with the **same PHP as the site** (hosts often default WP-CLI to an older PHP, and plugins needing a newer one then fail), and PHP notices go to standard error so JSON output stays clean. A preflight per session checks the PHP version and the site address. Site details (no secrets) live in the user's `~/.wp-ops/sites.json`, written by `connect-site` only after a yes. Every value that goes into a command is checked against a strict character set first.
+- `connect-site` rewritten around the two routes: read-only checks for SSH, the WordPress folder, WP-CLI on the server and the PHP binary matching the site's version (from the hosting panel, never the server default); MCP for the link audit **over SSH first** (`wp mcp-adapter serve` through SSH: no application password, no Node.js), HTTP as the fallback; installing the MCP Adapter and creating the Claude user are left to the user. Windows note: use the Windows OpenSSH program if Git Bash's `ssh` cannot use the agent.
+- `site-health-brief`, `safe-update`, `cache-purge` and `link-audit` use the shared routes and preflight; `safe-update` never updates under a PHP version different from the site's.
+- New **guard hook** (`hooks/guard.sh`, PreToolUse on Bash and PowerShell): refuses safety rule 7's WP-CLI commands in any shell command, by either route; switched off only by `WP_OPS_GUARD=off` in Claude Code's environment. 47 tests in `tests/guard-test.sh`, run in CI.
+- Safety rules: `wp db` in full, `wp plugin uninstall` and raw SQL in rule 7; the preflight, the value checks and the hook added.
+
 ### 0.0.5 — the cache purge, commands and where it runs (7 Dec 2026, Ops pack session 5)
 
 - `cache-purge` written (user-invoked only): detects Elementor, WP Rocket, the WP Rocket CLI package and the object cache (read-only); an agreed plan in order (Elementor `flush-css`, then WP Rocket `clean --confirm` and `preload`, then `cache flush`), with warnings for a missing WP Rocket CLI package, a shared object cache, and CDN or host caches it cannot reach; one step at a time; page checks after. No settings changes and no installs.

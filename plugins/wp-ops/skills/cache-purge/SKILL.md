@@ -6,12 +6,12 @@ disable-model-invocation: true
 
 # Cache purge playbook
 
-This skill clears cached files, not content. Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md`; rules 1, 2, 4 and 5 apply. The backup check (rule 3) is not needed, because clearing a cache loses no data. Run only the commands listed here, always against the site's alias (`wp @<label> …`).
+This skill clears cached files, not content. Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md`; rules 1, 2, 4 and 5 apply. The backup check (rule 3) is not needed, because clearing a cache loses no data. Run only the commands listed here. Each is written `wp @<label> …` and run by the site's route, as `${CLAUDE_PLUGIN_ROOT}/references/routes.md` says.
 
 ## Step 1: which site, and what is installed (read-only)
 
-1. Find the alias (`wp cli alias list`) for the site the user named; ask if more than one fits. If there is none, stop and offer `connect-site`.
-2. Confirm it answers: `wp @<label> option get siteurl`. Say the address back.
+1. Find the site the user named (`routes.md` section 1); ask if more than one fits. If there is none, stop and offer `connect-site`.
+2. Run the preflight (`routes.md` section 4) and say the address back.
 3. See what is there:
    - `wp @<label> plugin list --status=active --field=name`: is `elementor` (and `elementor-pro`) or `wp-rocket` active?
    - `wp @<label> rocket --help`: is the **WP Rocket CLI** package installed on the server? WP Rocket's own plugin does not add WP-CLI commands; they come from a separate WP-CLI package, `wp-media/wp-rocket-cli`.

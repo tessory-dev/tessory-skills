@@ -32,3 +32,6 @@ jobs:
             head -n 10 "$f" | grep -q '^description: ' || { echo "Missing description: $f"; status=1; }
           done
           exit $status
+
+      - name: Guard hook tests
+        run: bash tests/guard-test.sh

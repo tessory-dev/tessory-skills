@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Tests for plugins/wp-ops/hooks/guard.sh. Run: bash tests/guard-test.sh
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+guard="$here/plugins/wp-ops/hooks/guard.sh"
+pass=0; fail=0
+
+json() {
+  # Build hook input the way Claude Code sends it: the command as a JSON string.
+  local cmd=$1
+  cmd=${cmd//\\/\\\\}; cmd=${cmd//\"/\\\"}
+  printf '{"session_id":"t","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s","description":"test"}}' "$cmd"
+}
+
+expect() { # expect <allow|block> <command>
+  local want=$1 cmd=$2 code
+  json "$cmd" | bash "$guard" 2>/dev/null; code=$?
+  if { [ "$want" = allow ] && [ $code -eq 0 ]; } || { [ "$want" = block ] && [ $code -eq 2 ]; }; then
+    pass=$((pass+1))
+  else
+    fail=$((fail+1)); echo "FAIL ($want, got exit $code): $cmd"
+  fi
+}
+
+SSH='ssh -o BatchMode=yes testbed "cd ~/domains/arunstestbed.in/public_html && /opt/alt/php83/usr/bin/php -d display_errors=stderr /usr/local/bin/wp-cli-2.12.0.phar'
+
+# Allowed: everything the skills run
+expect allow 'wp @testbed option get siteurl'
+expect allow 'wp @shop plugin list --format=json --fields=name,status,version,update,update_version,auto_update'
+expect allow 'wp @shop plugin update akismet'
+expect allow 'wp @shop plugin install akismet --version=5.3 --force --skip-plugins'
+expect allow 'wp @shop plugin deactivate akismet --skip-plugins'
+expect allow 'wp @shop core update --minor'
+expect allow 'wp @shop core verify-checksums'
+expect allow 'wp @shop user list --role=administrator --format=json --fields=user_login,user_registered'
+expect allow 'wp @shop user get claude-ops'
+expect allow 'wp @shop cache flush'
+expect allow 'wp @shop elementor flush-css'
+expect allow 'wp @shop rocket clean --confirm'
+expect allow 'wp cli alias list'
+expect allow "$SSH option get siteurl\""
+expect allow "$SSH core check-update --format=json\""
+expect allow "$SSH mcp-adapter serve --server=mcp-adapter-default-server --user=claude-ops\""
+expect allow 'ssh -o BatchMode=yes testbed "/opt/alt/php83/usr/bin/php -r '"'"'echo PHP_VERSION;'"'"'"'
+expect allow 'curl -sS -o /dev/null -w %{http_code} https://arunstestbed.in/wp-login.php'
+expect allow 'ls ~/wp-content/db-backups'
+expect allow 'git log --oneline -5'
+expect allow 'cat wp-config.php | grep DB_NAME'
+
+# Refused: safety rule 7, both routes
+expect block 'wp @shop db export backup.sql'
+expect block 'wp db query "SELECT 1"'
+expect block 'wp --path=/var/www/html db reset --yes'
+expect block 'wp @shop "db" query x'
+expect block "$SSH db export -\""
+expect block "$SSH db query 'DELETE FROM wp_users'\""
+expect block 'php wp-cli.phar db query x'
+expect block 'wp @shop eval "echo 1;"'
+expect block 'wp @shop eval-file x.php'
+expect block 'wp @shop shell'
+expect block "$SSH eval 'phpinfo();'\""
+expect block 'wp @shop search-replace http: https:'
+expect block 'wp @shop plugin delete akismet'
+expect block 'wp @shop plugin uninstall akismet'
+expect block 'wp @shop theme delete twentytwenty'
+expect block 'wp @shop core download --force'
+expect block 'wp @shop core download --version=6.9 --skip-content --force'
+expect block 'wp @shop user create bob bob@example.com --role=administrator'
+expect block 'wp @shop user update 1 --user_pass=x'
+expect block 'wp @shop user set-role claude-ops administrator'
+expect block "$SSH user application-password create claude-ops x\""
+expect block 'wp @shop option get siteurl && wp @shop db export -'
+expect block 'echo ok; wp @shop db size'
+expect block 'wp @shop db'
+expect block 'wp @shop search-replace'
+
+# The off switch is the user's, set in the environment
+code=0; json 'wp @shop db export x' | WP_OPS_GUARD=off bash "$guard" 2>/dev/null || code=$?
+if [ $code -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: WP_OPS_GUARD=off did not allow"; fi
+
+echo "guard tests: $pass passed, $fail failed"
+[ $fail -eq 0 ]
