@@ -11,7 +11,7 @@ Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md` throughout. This skill
 
 ## Needs
 
-The Tessory Link Monitor plugin on the site, exposing its two read-only abilities through the WordPress MCP Adapter:
+The Tessory Link Monitor plugin on the site, and the site connected through the MCP Adapter as `wp-<label>` (see the `connect-site` skill, Step 3). The Link Monitor's two read-only abilities, reached through the adapter's `mcp-adapter-execute-ability` tool:
 
 - `tessory/list-broken-links`: failing links (broken and error by default), in pages of up to 100
 - `tessory/get-link-context`: where one link appears and what surrounds it
