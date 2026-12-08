@@ -8,7 +8,7 @@ Skills and plugins for Claude Code and Cowork, from [Tessory](https://tessory.ap
 
 | Plugin | What it does | Status |
 |---|---|---|
-| [`wp-ops`](plugins/wp-ops/) | WordPress operations: site health brief, broken-link audit, safe update routine, cache purge playbook. Read-only by default. | Pre-release (0.0.6) |
+| [`wp-ops`](plugins/wp-ops/) | WordPress operations: site health brief, broken-link audit, safe update routine, cache purge playbook. Read-only by default. | Pre-release (0.0.8) |
 
 ## Install (once public)
 

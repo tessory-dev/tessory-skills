@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Pre-release (0.0.7).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review. First live runs on a test site are under way.
+> **Pre-release (0.0.8).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server.
 
 ## Install (once the repository is public)
 
@@ -38,7 +38,7 @@ You can also just ask, for example "how is the shop site doing?". Claude picks t
 
 ## Where it runs
 
-- **Claude Code:** everything. The WP-CLI skills need SSH access to a server that has WP-CLI (nothing to install on your computer, Windows included), or `wp` on your computer for a local site or an `@alias`.
+- **Claude Code:** everything. Tested on Windows 11 (Git Bash) against a Hostinger site over SSH, 8 Dec 2026. The WP-CLI skills need SSH access to a server that has WP-CLI (nothing to install on your computer, Windows included), or `wp` on your computer for a local site or an `@alias`.
 - **Cowork:** the plugin installs there too (it has no `bin/` folder). The link audit works wherever the site's MCP server can be added. The WP-CLI skills work only where Cowork can run `wp` against your site; otherwise use them from Claude Code. Not yet tested in Cowork.
 - **Needs:** WP-CLI 2.x on the server (SSH route) or on your computer (alias route); for the link audit, the MCP Adapter plugin on the site (and Node.js on your computer only for the HTTP route); for `cache-purge` with WP Rocket, the WP Rocket CLI package on the server.
 
@@ -59,8 +59,8 @@ All skills follow [references/safety-rules.md](references/safety-rules.md): read
 
 In Claude Code, two **guard hooks** back those rules up while WP Ops is enabled:
 
-- `hooks/guard.sh` refuses, in any shell command Claude runs and by either route: `wp db`, `wp eval`, `eval-file`, `shell`, `--exec` and `--require`, `wp search-replace`, `wp user` changes, plugin and theme deletion, installs from a URL or zip, `wp core download --force`, `wp config` listing, changes and secrets, `wp option list` and option changes, `wp package install`, `wp cli update`, `wp super-admin`, `wp site empty`, and reading `wp-config.php`.
-- `hooks/abilities.sh` lets a site's MCP server (`wp-<label>`) run only the Link Monitor's two read-only abilities.
+- `hooks/guard.sh` refuses, in any shell command Claude runs and by either route: WP-CLI wrapped in variables or shell functions, `wp db`, `wp eval`, `eval-file`, `shell`, `--exec` and `--require`, `wp search-replace`, `wp user` changes, plugin and theme deletion, installs from a URL or zip, `wp core download --force`, `wp config` listing, changes and secrets, `wp option list` and option changes, `wp package install`, `wp cli update`, `wp super-admin`, `wp site empty`, reading `wp-config.php` or `~/.claude.json`, and `claude mcp get`.
+- `hooks/abilities.sh` lets a site's MCP server (`wp-<label>`) offer Claude only the MCP Adapter's discovery tools and the Link Monitor's two read-only abilities; every other tool on it (such as the admin-only tools some hosting plugins add) is refused.
 
 You can still run any of those yourself, in your own terminal. To switch the guards off for one session, start Claude Code with `WP_OPS_GUARD=off` in its environment. Each skill's preflight checks that the guard is active and says so.
 

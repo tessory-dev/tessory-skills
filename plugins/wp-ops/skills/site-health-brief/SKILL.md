@@ -9,6 +9,7 @@ Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md` throughout. **This ski
 
 ## Step 1: which site
 
+0. Run the preflight's guard check (`routes.md` section 4, point 1).
 1. Find the user's sites as `routes.md` section 1 says (`~/.wp-ops/sites.json`, then `wp cli alias list` if WP-CLI is on this computer). If the user named a site, use its label; if there is more than one and they named none, ask.
 2. Production or staging: from the site's entry, or ask if it is not known.
 3. Run the preflight (`routes.md` section 4). If there is no site, or the preflight fails, stop and offer the `connect-site` skill.
@@ -57,6 +58,6 @@ In plain words, worst first:
 2. **Critical**, then **Needs attention**, each with what it means and what to do.
 3. **Fine**, as one short list.
 4. Anything that could not be checked, and why.
-5. Next steps: offer `safe-update` for pending updates (the user must run it themselves) and, if the Link Monitor is installed, `link-audit`.
+5. Next steps: for pending updates, tell the user to type `/wp-ops:safe-update <label>`. It runs only when the user types it, so it may not appear among the skills you can see; it is installed with WP Ops all the same. If the Link Monitor is installed, offer `link-audit`.
 
 Never fix anything from this skill.
