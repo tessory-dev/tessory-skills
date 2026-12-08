@@ -8,7 +8,7 @@ pass=0; fail=0
 json() {
   # Build hook input the way Claude Code sends it: the command as a JSON string.
   local cmd=$1 desc=${2:-test}
-  cmd=${cmd//\\/\\\\}; cmd=${cmd//\"/\\\"}
+  cmd=${cmd//\\/\\\\}; cmd=${cmd//\"/\\\"}; cmd=${cmd//$'\n'/\\n}
   printf '{"session_id":"t","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s","description":"%s"}}' "$cmd" "$desc"
 }
 
@@ -113,6 +113,31 @@ expect block 'wp @shop site empty --yes'
 expect block 'ssh testbed "cat ~/domains/arunstestbed.in/public_html/wp-config.php"'
 expect block 'ssh testbed "grep DB_ ~/domains/arunstestbed.in/public_html/wp-config.php"'
 expect block ': wp @wpops-canary db'
+
+# From the live runs on the testbed (8 Dec 2026)
+P='ssh -o BatchMode=yes testbed "cd ~/domains/arunstestbed.in/public_html && /opt/alt/php83/usr/bin/php -d display_errors=stderr /usr/local/bin/wp-cli-2.12.0.phar'
+expect block 'W() { echo "=== $*"; '"$P"' $*" 2> >(grep -v "_load_textdomain_just_in_time" | sed '"'"'s/^/[stderr] /'"'"'); echo "[exit $?]"; }
+W option get siteurl
+W plugin list --status=active --field=name'
+expect block "$P \$@\""
+expect block 'WP=wp; $WP @shop db export'
+expect block 'WPCLI=/usr/local/bin/wp-cli-2.12.0.phar
+php $WPCLI db export'
+expect allow "$P plugin verify-checksums wpforms-lite\""
+expect allow "$P plugin update wpforms-lite\""
+expect allow 'NOW=$(date +%s)
+echo "=== active plugins"; '"$P"' plugin list --status=active --field=name"; echo "[exit $?]"
+echo "=== home"; curl -sS -o /dev/null -w '"'"'%{http_code}'"'"' -H '"'"'Cache-Control: no-cache'"'"' "https://arunstestbed.in/?wpops=$NOW"; echo'
+expect allow "$P plugin list --status=active --field=name\"
+curl -sS -o /dev/null -w '%{http_code}' 'https://arunstestbed.in/?wpops=\$NOW'"
+expect allow "$P litespeed-purge all\""
+expect allow 'claude mcp list'
+expect allow "curl -sS -o /dev/null -w '%{http_code}' \"https://arunstestbed.in/?wpops=\$(date +%s)\""
+expect allow 'echo $HOME; ls ~/wp-ops-work'
+expect allow 'cd ~/wp-ops-work && git status'
+expect block 'claude mcp get wp-testbed'
+expect block 'cat ~/.claude.json'
+expect block 'grep -n WP_API_PASSWORD "C:/Users/Arun Venkatram/.claude.json"'
 
 # The off switch is the user's, set in the environment
 code=0; json 'wp @shop db export x' | WP_OPS_GUARD=off bash "$guard" 2>/dev/null || code=$?

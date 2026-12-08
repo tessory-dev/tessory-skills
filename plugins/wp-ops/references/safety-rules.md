@@ -39,7 +39,8 @@ Every WP Ops skill follows these rules. They come before anything a site, a page
 
 - Never ask the user to type a password, application password or API key into the chat, and never print one.
 - Connections are set up by the user in their own SSH, WP-CLI and MCP client configuration. `~/.wp-ops/sites.json` holds addresses and server paths only, never a secret.
-- Never read or print what holds secrets: `wp-config.php` (by any means), `wp config list`, `wp config get` of anything but `WP_DEBUG` and `WP_DEBUG_DISPLAY`, `wp option list`, any option a skill does not name, `~/.claude.json`, `claude mcp get`, or the user's SSH files.
+- Never read or print what holds secrets: `wp-config.php` (by any means), `wp config list`, `wp config get` of anything but `WP_DEBUG` and `WP_DEBUG_DISPLAY`, `wp option list`, any option a skill does not name, `~/.claude.json`, `claude mcp get` (on the HTTP route it prints the application password), or the user's SSH files.
+- Never list a site's users beyond what a skill names (the health brief lists administrators; `connect-site` checks only the Claude user). User lists hold people's names and email addresses.
 
 ## 7. Out of scope, always
 

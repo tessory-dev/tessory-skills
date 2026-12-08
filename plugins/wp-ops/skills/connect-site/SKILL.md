@@ -16,6 +16,10 @@ WP Ops reaches a site in two ways:
 
 Every site gets one short label, such as `shop` or `testbed`. Skills call it `wp @<label>` for WP-CLI and `wp-<label>` for MCP.
 
+## Step 0: guard check
+
+Run the guard check from `routes.md` section 4 (point 1) and report it in one line, before any other command.
+
 ## Step 1: ask what to connect
 
 Ask, one question at a time:
@@ -37,7 +41,7 @@ Never ask for a password, an application password or a private key in the chat (
 
 Run each check, show the result, and stop at the first that fails. All are read-only. Check every value against `routes.md` section 2 before using it.
 
-1. **SSH works without a password:** `ssh -o BatchMode=yes <host> true`. If it fails but `ssh <host>` works for the user in another terminal, they may need a key in their agent; on Windows, try the Windows OpenSSH program (`routes.md` section 6): `C:/Windows/System32/OpenSSH/ssh.exe -o BatchMode=yes <host> true`. Use whichever works as `<ssh>` from here on.
+1. **SSH works without a password:** `ssh -o BatchMode=yes <host> true`. If it fails but `ssh <host>` works for the user in another terminal, they may need a key in their agent; on Windows, try the Windows OpenSSH program (`routes.md` section 7): `C:/Windows/System32/OpenSSH/ssh.exe -o BatchMode=yes <host> true`. Use whichever works as `<ssh>` from here on.
 2. **The WordPress folder:** ask the user for it (on Hostinger, usually `~/domains/<domain>/public_html`). Check: `<ssh> -o BatchMode=yes <host> "test -f <path>/wp-config.php && echo found"`.
 3. **WP-CLI on the server:** `<ssh> -o BatchMode=yes <host> "command -v wp; ls /usr/local/bin/wp-cli*.phar 2>/dev/null"`. Prefer a `.phar` path if there is one, since it is run with a chosen PHP. If neither exists, the host has no WP-CLI: the SSH route cannot work (see Step 2, last point).
 4. **The site's PHP:** ask the user which PHP version the site runs on, as their hosting panel shows it (Hostinger: hPanel → Advanced → PHP Configuration). Never assume it from the server's default `php`. Then list the PHP binaries on the server: `<ssh> -o BatchMode=yes <host> "ls -d /opt/alt/php*/usr/bin/php /usr/bin/php[0-9]* 2>/dev/null; command -v php"`. Pick the one for that version (for PHP 8.3: `/opt/alt/php83/usr/bin/php` on CloudLinux hosts such as Hostinger, or `/usr/bin/php8.3`). Confirm: `<ssh> -o BatchMode=yes <host> "<php> -r 'echo PHP_VERSION;'"` starts with that version.
@@ -73,13 +77,13 @@ Run each check, show the result, and stop at the first that fails. All are read-
 ## Step 4: the MCP Adapter (only for sites with the Link Monitor)
 
 1. On the site, the user installs and activates the **MCP Adapter** plugin (WordPress.org slug `mcp-adapter`) from Plugins → Add New. Installing a plugin is a change to the site, so it is the user's decision and the user's action, not this skill's.
-2. Recommend a dedicated WordPress user for Claude (for example `claude-ops`), so access can be revoked without touching the owner's account. Give it the **Editor** role: the Link Monitor's abilities need only the capability to see its Links screen (`edit_others_posts`, Editors and Administrators, by default). Editor is still broad (it can publish, delete and upload), which is why the plugin's ability guard lets the MCP server run only the two Link Monitor abilities. The user creates it in the admin (Users → Add New); WP Ops never creates users.
+2. Recommend a dedicated WordPress user for Claude (for example `claude-ops`), so access can be revoked without touching the owner's account. To check it exists and has the right role, run only `wp @<label> user get claude-ops --field=roles`; never list the site's users. Give it the **Editor** role: the Link Monitor's abilities need only the capability to see its Links screen (`edit_others_posts`, Editors and Administrators, by default). Editor is still broad (it can publish, delete and upload), which is why the plugin's ability guard lets the MCP server run only the two Link Monitor abilities. The user creates it in the admin (Users → Add New); WP Ops never creates users.
    Over SSH, `--user` only decides WordPress's permission checks: the SSH account itself can do anything on the server, so the SSH key is the real boundary. Keep it in the user's agent, and never put it in WP Ops' files.
 3. **Over SSH (preferred, for SSH-route sites):** the MCP Adapter's own server, started through SSH. Check first that it is there: `wp @<label> mcp-adapter list` (expanded as in `routes.md`) lists `mcp-adapter-default-server`. Then the user adds the server **in their own terminal**, with the values from the site's entry:
    ```
    claude mcp add wp-testbed --scope user -- ssh -o BatchMode=yes testbed "cd ~/domains/arunstestbed.in/public_html && /opt/alt/php83/usr/bin/php -d display_errors=stderr /usr/local/bin/wp-cli-2.12.0.phar mcp-adapter serve --server=mcp-adapter-default-server --user=claude-ops"
    ```
-   (Use the `ssh` program from the entry if it has one.) No application password and no Node.js. `-d display_errors=stderr` matters here: a single PHP notice on standard output would break the connection. Record `"mcp_user"` in the site's entry, after a yes.
+   (Use the `ssh` program from the entry if it has one.) No application password and no Node.js. `-d display_errors=stderr` matters here: a single PHP notice on standard output would break the connection. The user may run it in this session with a leading `!` (it holds no secret), or in their own terminal. Record `"mcp_user"` in the site's entry, after a yes.
 4. **Over HTTP (sites without SSH):** the user creates an **application password** for the Claude user (Users → Profile → Application Passwords → name it "WP Ops" → Add; WordPress shows it once), then adds the server in their own terminal, not in this chat:
    ```
    claude mcp add wp-shop --scope user \
@@ -90,7 +94,8 @@ Run each check, show the result, and stop at the first that fails. All are read-
      -- npx -y @automattic/mcp-wordpress-remote
    ```
    This needs Node.js. The application password ends up in plain text in Claude Code's configuration (`~/.claude.json`) and in the terminal's history: tell the user so, and suggest clearing the line from their history afterwards (PowerShell: `Clear-History`, and remove it from the PSReadLine history file; bash: start the line with a space if `HISTCONTROL=ignorespace`). For a site on this computer with local WP-CLI, `claude mcp add wp-shop --scope user -- wp @shop mcp-adapter serve --server=mcp-adapter-default-server --user=claude-ops` needs neither.
-5. After Claude Code restarts, check that the server answers: call the `mcp-adapter-discover-abilities` tool of `wp-<label>`, and confirm the list includes `tessory/list-broken-links` and `tessory/get-link-context`. Core WordPress abilities stay hidden unless the site owner has made them public, which WP Ops does not need.
+5. Ask the user to restart Claude Code (`/exit`, then `claude --continue` in the same folder), so the new server loads. Then check that it answers by calling the `mcp-adapter-discover-abilities` tool of `wp-<label>`, and confirm the list includes `tessory/list-broken-links` and `tessory/get-link-context`. To see whether the server is configured at all, use `claude mcp list` (names and status only); never `claude mcp get` (safety rule 6). Core WordPress abilities stay hidden unless the site owner has made them public, which WP Ops does not need.
+6. **If every call is refused with "User lacks required capability: manage_options"**, another plugin has replaced the MCP Adapter's default-server tools with its own, admin-only ones (seen with Hostinger AI Assistant, which also brings dozens of admin-only tools of its own). Say so, and stop: the link audit cannot run on that site yet. **Do not suggest making the Claude user an administrator**: on such a site that would hand Claude all of that plugin's tools. The fix is a dedicated Link Monitor MCP server, which is planned.
 
 ## Step 5: confirm and summarise
 

@@ -2,6 +2,19 @@
 
 ## wp-ops
 
+### 0.0.8 — fixes from the first live run (8 Dec 2026, Ops pack session 6)
+
+First live run from a Windows desktop (Claude Code 2.1.337, Git Bash) against arunstestbed.in (Hostinger, PHP 8.3, WordPress 7.1.5), staging: `connect-site` with the SSH route, MCP over SSH connected, `site-health-brief`, `safe-update` (backup check stopped on a nine-day-old backup, then passed on a fresh one; checksums; WPForms Lite 2.0.5.2 → 2.0.5.3; health check stopped on a 403), `cache-purge` (Elementor), and the guard refusing on Windows. Fixes:
+
+- **No wrappers:** Claude wrapped WP-CLI in a shell function (`W() { … $* … }`), which hid the real command from the guard and the permission prompt. `routes.md` now says to write every command out in full (no functions, variables, process substitution, stderr filtering, `sleep` or piping into a parser), and the guard refuses WP-CLI followed by `$` or held in a variable. Newlines count as command separators in the guard.
+- **Preflight at the start of every skill run**, guard check first and on its own (it was skipped when an earlier skill had run a preflight, including one from an older version of the plugin).
+- **Page-check baseline:** the testbed answers `curl` with 403 (bot protection) while it works in a browser, so every health check "failed". Skills that change a site now take a baseline first; if it is already 403, only a change from it counts, and the user checks in their browser. Never get past the block.
+- **LiteSpeed Cache** in `cache-purge` (`wp litespeed-purge all`, queued until the next page request; often already triggered by Elementor's flush); no `litespeed-option`.
+- **MCP Adapter taken over:** on the testbed, Hostinger AI Assistant replaces the default server's three tools with admin-only ones (`manage_options`) and adds dozens of admin-only tools of its own. `connect-site` and `link-audit` now explain this and stop, and no longer suggest making the Claude user an administrator; the fix is a dedicated Link Monitor MCP server (planned). The ability guard now covers **every** tool on a `wp-*` server, not only execute-ability, and takes the first `tool_name` only.
+- **Secrets and people:** `claude mcp get` (prints an application password on the HTTP route) and reading `~/.claude.json` are refused; `connect-site` checks only `wp user get claude-ops --field=roles` instead of listing the site's users; rule 6 says so.
+- `site-health-brief` tells the user to type `/wp-ops:safe-update` (user-invoked skills are hidden from Claude, which then took them for not installed). `safe-update` may read `timezone_string` and `gmt_offset`.
+- Tests: guard 101, ability guard 18.
+
 ### 0.0.7 — fixes from the first security review (8 Dec 2026, Ops pack session 6)
 
 - **Line endings:** `.gitattributes` keeps every file LF. With a CRLF checkout (Git for Windows' usual setting), bash could not parse `guard.sh` and the hook refused every shell command, `WP_OPS_GUARD=off` included. CI now fails on CR or non-ASCII characters in hook files.

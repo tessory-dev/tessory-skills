@@ -19,6 +19,7 @@ Follow `${CLAUDE_PLUGIN_ROOT}/references/safety-rules.md` throughout. **This ski
    - `tessory/list-broken-links`
    - `tessory/get-link-context`
 3. If they are missing, the Link Monitor is not installed or not active on that site, or the signed-in user cannot see its Links screen. Say which is most likely, offer `site-health-brief` instead, and stop. Do not try to find broken links another way.
+   If the call itself is refused with "User lacks required capability: manage_options", another plugin (for example Hostinger AI Assistant) has replaced the MCP Adapter's default-server tools with admin-only ones. Say so and stop. **Do not suggest making the Claude user an administrator** (it would hand Claude that plugin's own admin-only tools); the fix is a dedicated Link Monitor MCP server, which is planned.
 4. If you are unsure how to call an ability, call `mcp-adapter-get-ability-info` for it first and follow the input schema it returns.
 
 ## Step 2: list the failing links

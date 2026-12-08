@@ -1,5 +1,5 @@
 {
-  "description": "WP Ops guards: refuse the commands that safety rules 6 and 7 put outside WP Ops in any shell command, and let a WP Ops site's MCP server run only the Link Monitor's two read-only abilities, while the plugin is enabled.",
+  "description": "WP Ops guards: refuse the commands that safety rules 6 and 7 put outside WP Ops in any shell command, and let a WP Ops site's MCP server (wp-<label>) run only the discovery tools and the Link Monitor's two read-only abilities, while the plugin is enabled.",
   "hooks": {
     "PreToolUse": [
       {
@@ -13,7 +13,7 @@
         ]
       },
       {
-        "matcher": "mcp__wp-.*__mcp-adapter-execute-ability",
+        "matcher": "mcp__wp-.*",
         "hooks": [
           {
             "type": "command",
