@@ -74,7 +74,7 @@ This file belongs to the user. `connect-site` writes an entry only after the use
 
 ## 3. Turning the shorthand into a command
 
-Run WP-CLI through the **Bash** tool only, never PowerShell: in PowerShell, `@<label>` is splatting syntax and the alias is silently dropped, so the command would run against whatever site is in the current folder.
+Run WP-CLI through the **Bash** tool only, never PowerShell: in PowerShell, `@<label>` is splatting syntax and the alias is silently dropped, so the command would run against whatever site is in the current folder. If you give the user a command to run in their own PowerShell, quote the alias: `wp '@testbed' plugin list`.
 
 **Alias route:** run it as written: `wp @<label> <args>`.
 

@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Release candidate (0.1.0-rc.2).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). Eval cases and live checks are in `evals/` and the repository's `tests/live/`. The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server. Not yet tested in Cowork.
+> **Release candidate (0.1.0-rc.3).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). Eval cases and live checks are in `evals/` and the repository's `tests/live/`. The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server. Not yet tested in Cowork.
 
 ## Install (once the repository is public)
 
@@ -66,6 +66,6 @@ The two **guard hooks**:
 - `hooks/guard.sh` refuses, in any shell command Claude runs and by either route: WP-CLI wrapped in variables or shell functions, `wp db`, `wp eval`, `eval-file`, `shell`, `--exec` and `--require`, `wp search-replace`, `wp user` changes, plugin and theme deletion, installs from a URL or zip, `wp core download --force`, `wp config` listing, changes and secrets, `wp option list` and option changes, `wp package install`, `wp cli update`, `wp super-admin`, `wp site empty`, reading `wp-config.php` or `~/.claude.json`, and `claude mcp get`.
 - `hooks/abilities.sh` lets a site's MCP server (`wp-<label>`) offer Claude only the MCP Adapter's discovery tools and the Link Monitor's two read-only abilities; every other tool on it (such as the admin-only tools some hosting plugins add) is refused.
 
-You can still run any of those yourself, in your own terminal. To switch the guards off for one session, start Claude Code with `WP_OPS_GUARD=off` in its environment. Each skill's preflight checks that the guard is active and says so.
+You can still run any of those yourself, in your own terminal. To switch the guards off for one session, start Claude Code with `WP_OPS_GUARD=off` in its environment (in PowerShell: `$env:WP_OPS_GUARD='off'; claude`, which lasts until you close that window). Each skill's preflight checks that the guard is active and says so.
 
 The guards catch mistakes; they are not a sandbox. Claude Code's own permission prompt is the other check before anything runs, so do not add a blanket allow rule such as `Bash(ssh:*)` for WP Ops sites.
