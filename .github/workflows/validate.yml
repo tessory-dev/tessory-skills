@@ -47,3 +47,6 @@ jobs:
 
       - name: Ability guard tests
         run: bash tests/abilities-test.sh
+
+      - name: Context hook tests
+        run: bash tests/context-test.sh
