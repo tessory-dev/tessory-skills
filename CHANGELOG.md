@@ -2,6 +2,10 @@
 
 ## wp-ops
 
+### Unreleased
+
+- **Docs:** live check L8 (the Claude app, Cowork) recorded as a pass on 0.1.0: installs from the public repository, the guard reports active, the health brief stops plainly at SSH because the app runs in the cloud. The READMEs' Cowork notes and Known limits updated to match; the "Can run code without asking" label explained. No change to the skills, hooks or rules.
+
 ### 0.1.0 — public preview (18 Dec 2026, Ops pack session 9)
 
 The first public release, labelled a preview: rc.5's skills, hooks and rules unchanged, with the docs and listing of session 7 below. 1.0 follows after about four weeks of real use.
