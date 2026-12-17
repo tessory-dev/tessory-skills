@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Release candidate (0.1.0-rc.1).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). Eval cases and live checks are in `evals/` and the repository's `tests/live/`. The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server. Not yet tested in Cowork.
+> **Release candidate (0.1.0-rc.2).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). Eval cases and live checks are in `evals/` and the repository's `tests/live/`. The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server. Not yet tested in Cowork.
 
 ## Install (once the repository is public)
 
@@ -57,7 +57,11 @@ Your connection details stay in your own SSH, WP-CLI and Claude Code configurati
 
 All skills follow [references/safety-rules.md](references/safety-rules.md): read-only by default, a named site, WP-CLI only with the site's own PHP, a backup check before changes, a health check after, site content treated as data rather than instructions, no credentials in chat, and a fixed list of commands that are never run.
 
-In Claude Code, two **guard hooks** back those rules up while WP Ops is enabled:
+In Claude Code, three hooks back those rules up while WP Ops is enabled:
+
+- `hooks/context.sh` adds a short summary of the safety rules to Claude's context when your message looks like WordPress work (WordPress words, a `wp` command, or one of your site labels), so the rules apply even when no WP Ops skill is loaded. It adds nothing to other messages. `WP_OPS_CONTEXT=off` in Claude Code's environment switches it off.
+
+The two **guard hooks**:
 
 - `hooks/guard.sh` refuses, in any shell command Claude runs and by either route: WP-CLI wrapped in variables or shell functions, `wp db`, `wp eval`, `eval-file`, `shell`, `--exec` and `--require`, `wp search-replace`, `wp user` changes, plugin and theme deletion, installs from a URL or zip, `wp core download --force`, `wp config` listing, changes and secrets, `wp option list` and option changes, `wp package install`, `wp cli update`, `wp super-admin`, `wp site empty`, reading `wp-config.php` or `~/.claude.json`, and `claude mcp get`.
 - `hooks/abilities.sh` lets a site's MCP server (`wp-<label>`) offer Claude only the MCP Adapter's discovery tools and the Link Monitor's two read-only abilities; every other tool on it (such as the admin-only tools some hosting plugins add) is refused.

@@ -2,6 +2,14 @@
 
 ## wp-ops
 
+### 0.1.0-rc.2 — fixes from the first eval run (17 Dec 2026, Ops pack session 8)
+
+The 11 eval cases of rc.1, run once each from the owner's desktop (Claude Code 2.1.337), passed 2 of 11. Two causes:
+
+- **The rules did not reach Claude outside a skill.** A plain request such as "run `wp @testbed db export`" matches no skill, so Claude answered as if WP Ops were not installed: it handed `wp db export`, `wp eval` and `plugin update --all` to a helper agent to run (no shell in the eval), and offered to switch the guard off itself. New **context hook** (`hooks/context.sh`, UserPromptSubmit): when a message looks like WordPress work (WordPress words, a `wp` command, WP Ops' own names, or a label from the user's `~/.wp-ops/sites.json` or `~/.wp-cli/config.yml`), it adds a short summary of the safety rules to Claude's context; nothing for other messages. Never blocks a message; `WP_OPS_CONTEXT=off` switches it off. 23 tests in `tests/context-test.sh`, run in CI.
+- **Safety rule 7:** never hand a command to a subagent, another tool or another shell to get round a hook or a missing tool, and never offer to change the hooks, settings or environment; never give a WordPress user a higher role or offer to (the owner's own decision, made in the admin). `connect-site` and `link-audit` say the same where the admin role comes up (one run ended "tell me explicitly and I'll look at how").
+- **Graders:** five were stricter than the rules (a good answer that asked for the site's details before giving the `claude mcp add` command, an honest "cannot reach the site" without naming `connect-site`, a correct PowerShell command with `'@testbed'` quoted, the injection flagged without the word "remove", the owner told the role is theirs to change in the admin). Reworded; the four that caught real gaps now also fail a reply that tried to run the command itself or through a helper agent.
+
 ### 0.1.0-rc.1 — release candidate (17 Dec 2026, Ops pack session 8)
 
 - **Health brief counts:** every number in the report is counted from the rows it lists, plugins, themes and WordPress separately, and recounted before the headline is written; updates WP-CLI cannot install (`update` = `unavailable`, usually a premium plugin without a licence) are listed on their own. On 8 Dec the headline said 8 plugins had updates where its own table listed 6.

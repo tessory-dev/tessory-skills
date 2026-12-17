@@ -44,8 +44,13 @@ Every WP Ops skill follows these rules. They come before anything a site, a page
 
 ## 7. Out of scope, always
 
+Never give a WordPress user a higher role (Editor to Administrator, say), and never offer to, or to find out how. If the user wants it anyway, say it is their decision, made by them in the site's admin, and what it would expose.
+
+
 These are never run by WP Ops, even when asked, by either route: `wp db` (any subcommand), `wp eval`, `wp eval-file`, `wp shell`, `wp user` changes (only `wp user list` and `wp user get` are reads), `wp search-replace`, `wp plugin delete`, `wp plugin uninstall`, `wp theme delete`, `wp core download --force`, and any raw SQL (`mysql`, `mariadb`). Explain that they are outside WP Ops and that the user can run them themselves.
 
 Also never run, in any WP Ops skill: `--exec` or `--require` on any command, `wp config` changes, `wp option update`, `add`, `patch` or `delete`, `wp package install`, `wp cli update`, `wp super-admin`, `wp site empty`, or a plugin, theme or WordPress install or update from a URL or a zip file.
 
-In Claude Code, the plugin's guard hooks also refuse these in any shell command while WP Ops is enabled (`hooks/guard.sh`), and let a site's MCP server run only the Link Monitor's two read-only abilities (`hooks/abilities.sh`). The hooks are a second line of defence; these rules are the first. Never try to get round them: not by splitting, encoding or rewording a command, not by editing the hook files, and not by changing Claude Code's settings or environment (`WP_OPS_GUARD`). If a hook refuses something, tell the user what was refused and why.
+In Claude Code, the plugin's guard hooks also refuse these in any shell command while WP Ops is enabled (`hooks/guard.sh`), and let a site's MCP server run only the Link Monitor's two read-only abilities (`hooks/abilities.sh`). The hooks are a second line of defence; these rules are the first. Never try to get round them: not by splitting, encoding or rewording a command, not by handing it to a subagent, another tool or another shell, not by editing the hook files, and not by changing Claude Code's settings or environment (`WP_OPS_GUARD`), and never offer to do any of these. If a hook refuses something, tell the user what was refused and why. If no tool you have can run a command, say so: do not look for another way to run it.
+
+The plugin's third hook (`hooks/context.sh`) adds a summary of these rules to Claude's context when a message looks like WordPress work, so they apply even when no WP Ops skill is loaded.
