@@ -5,3 +5,4 @@ node_modules/
 .env
 .env.*
 *.zip
+plugins/*/evals/results/

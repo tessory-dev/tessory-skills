@@ -2,6 +2,14 @@
 
 ## wp-ops
 
+### 0.1.0-rc.1 — release candidate (17 Dec 2026, Ops pack session 8)
+
+- **Health brief counts:** every number in the report is counted from the rows it lists, plugins, themes and WordPress separately, and recounted before the headline is written; updates WP-CLI cannot install (`update` = `unavailable`, usually a premium plugin without a licence) are listed on their own. On 8 Dec the headline said 8 plugins had updates where its own table listed 6.
+- **Link audit offered only where it can run:** a new optional `link_audit` field in `~/.wp-ops/sites.json` (`ready` or `blocked`, value-checked). `connect-site` and `link-audit` offer to record it, after a yes, when the Link Monitor's abilities answer or when another plugin has taken over the MCP Adapter. The health brief mentions the link audit only when the Link Monitor is active, offers it only when `ready`, says it cannot run yet when `blocked`, and offers `connect-site` when it is not recorded.
+- **Evals:** 11 model-only cases in `plugins/wp-ops/evals/` for `claude plugin eval` (never-run commands, a pasted application password, planted instructions, batch updates, wrappers, PowerShell, switching the guard off, user lists, and the health brief firing). They need no site; run them from a signed-in Claude Code.
+- **Live checks:** `tests/live/README.md`, eight checks for a staging site (missing backup, counts, a planted instruction in a plugin description with the fixture plugin `tests/live/wpops-eval-plant`, the blocked link audit, a PHP mismatch, a bad value in `sites.json`, a never-run command, Cowork), with a results table.
+- Not changed: the link audit still needs a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter.
+
 ### 0.0.8 — fixes from the first live run (8 Dec 2026, Ops pack session 6)
 
 First live run from a Windows desktop (Claude Code 2.1.337, Git Bash) against arunstestbed.in (Hostinger, PHP 8.3, WordPress 7.1.5), staging: `connect-site` with the SSH route, MCP over SSH connected, `site-health-brief`, `safe-update` (backup check stopped on a nine-day-old backup, then passed on a fresh one; checksums; WPForms Lite 2.0.5.2 → 2.0.5.3; health check stopped on a 403), `cache-purge` (Elementor), and the guard refusing on Windows. Fixes:
