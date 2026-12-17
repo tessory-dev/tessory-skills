@@ -1,7 +1,7 @@
 {
   "name": "wp-ops",
   "displayName": "WP Ops",
-  "version": "0.1.0-rc.5",
+  "version": "0.1.0",
   "description": "Look after WordPress sites from Claude: a site health brief, a broken-link audit, a safe update routine and a cache purge. Read-only by default; every change needs your yes and a recent backup.",
   "author": {
     "name": "Tessory",

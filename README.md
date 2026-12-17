@@ -2,13 +2,13 @@
 
 Plugins and skills for Claude Code and Cowork, from [Tessory](https://tessory.app), Bengaluru.
 
-> **Release candidate.** The first plugin, WP Ops, is at 0.1.0-rc.5. On a "go" this repository becomes public as a 0.x preview; 1.0 follows after about four weeks of use. Until then, nothing here is supported.
+> **Public preview.** The first plugin, WP Ops, is at 0.1.0: tested, but new. 1.0 follows after about four weeks of real use. Please try it on a staging site first, and tell us what you find.
 
 ## Plugins
 
 | Plugin | What it does | Status |
 |---|---|---|
-| [**WP Ops**](plugins/wp-ops/) (`wp-ops`) | Looks after WordPress sites from Claude: a site health brief, a broken-link audit, a safe update routine and a cache purge. Read-only by default; nothing changes on a site without your yes for that change and a recent backup. | Release candidate (0.1.0-rc.5) |
+| [**WP Ops**](plugins/wp-ops/) (`wp-ops`) | Looks after WordPress sites from Claude: a site health brief, a broken-link audit, a safe update routine and a cache purge. Read-only by default; nothing changes on a site without your yes for that change and a recent backup. | Preview (0.1.0) |
 
 ## Install
 

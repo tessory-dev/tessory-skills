@@ -4,7 +4,7 @@
 
 **Read-only by default.** Anything that changes a site needs your confirmation for that specific change, and a recent backup, first. A fixed list of risky commands is never run at all, and hooks inside Claude Code enforce it.
 
-> **Release candidate (0.1.0-rc.5).** Tested on a live staging site (Hostinger, WordPress 7.1, PHP 8.3) from Claude Code on Windows: security review, eleven eval cases, eight live checks. Not yet tested in Cowork. The link audit waits for the Link Monitor's own MCP server on sites where another plugin has taken over the MCP Adapter (see [Known limits](#known-limits)).
+> **Public preview (0.1.0).** Tested on a live staging site (Hostinger, WordPress 7.1, PHP 8.3) from Claude Code on Windows: an independent security review, eleven eval cases and live checks on the site. Not yet tested in Cowork. 1.0 follows after about four weeks of real use. The link audit waits for the Link Monitor's own MCP server on sites where another plugin has taken over the MCP Adapter (see [Known limits](#known-limits)).
 
 ## Install
 
@@ -99,6 +99,6 @@ The hooks catch mistakes; they are not a sandbox. Claude Code's own permission p
 
 ## Support and licence
 
-Questions and problems: hello@tessory.app, or an issue on [GitHub](https://github.com/tessory-dev/tessory-skills/issues) once the repository is public. Please report security problems by email, not in a public issue.
+Questions and problems: hello@tessory.app, or an issue on [GitHub](https://github.com/tessory-dev/tessory-skills/issues). Please report security problems by email, not in a public issue.
 
 MIT licence, © 2026 Tessory. WordPress is a trademark of the WordPress Foundation; Tessory is not affiliated with or endorsed by it.
