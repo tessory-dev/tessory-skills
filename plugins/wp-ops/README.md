@@ -2,7 +2,7 @@
 
 WordPress operations for Claude Code and Cowork. **Read-only by default:** anything that changes a site needs your confirmation for that specific change, and a recent backup, first.
 
-> **Release candidate (0.1.0-rc.4).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). Eval cases and live checks are in `evals/` and the repository's `tests/live/`. The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server. Not yet tested in Cowork.
+> **Release candidate (0.1.0-rc.5).** All five skills are written, with a plain-SSH route and guard hooks, and have had a first security review and a first live run on a staging site (8 Dec 2026). Eval cases and live checks are in `evals/` and the repository's `tests/live/`. The link audit waits for a dedicated Link Monitor MCP server on sites where another plugin has taken over the MCP Adapter's default server. Not yet tested in Cowork.
 
 ## Install (once the repository is public)
 
