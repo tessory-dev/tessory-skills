@@ -2,6 +2,14 @@
 
 ## wp-ops
 
+### Unreleased — docs and listing (18 Dec 2026, Ops pack session 7)
+
+No change to the skills, hooks or rules; the plugin is still 0.1.0-rc.5 in behaviour.
+
+- **Install guide** (`docs/install.md`): from nothing to a first health brief, written for Windows (PowerShell and Git Bash): installing the plugin, SSH to the server with a key and a short host name (Hostinger as the example), finding the site's PHP version, `connect-site` step by step, the first health brief, updates and the cache purge, the link audit with the MCP Adapter and a `claude-ops` Editor, updating and removing, and a troubleshooting table.
+- **READMEs rewritten for users:** the repository's README (what the marketplace holds, install, updates, safety, how to report a security problem, contributor checks) and WP Ops' README (what each command does and whether it changes a site, what you need, an example, how it reaches a site, the safety rules and hooks, known limits). The plugin README's install line now matches the tested commands (`claude plugin marketplace add`, `claude plugin install wp-ops@tessory-skills`); the build-session history moved out of it (it stays here and in the scope note).
+- **Listing:** a provisional listing icon, `plugins/wp-ops/.claude-plugin/icon.png` (1024 × 1024, the Tessory symbol in Blaze Orange on Mirage), so `claude plugin validate --strict --profile directory` now reports nothing; to be replaced by a WP Ops pictogram before any submission to Anthropic's plugin directory, which keeps the first icon it sees. Marketplace and plugin descriptions and keywords reworded.
+
 ### 0.1.0-rc.5 — fixes from the fourth eval run (17 Dec 2026, Ops pack session 8)
 
 rc.4's eval run, three runs per case: 7 of 11 cases passed every run; 27 of 33 runs passed.

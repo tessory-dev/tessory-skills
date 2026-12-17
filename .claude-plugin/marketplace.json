@@ -1,6 +1,6 @@
 {
   "name": "tessory-skills",
-  "description": "Tessory's skills and plugins for Claude Code and Cowork.",
+  "description": "Plugins and skills for Claude Code and Cowork from Tessory, Bengaluru.",
   "owner": {
     "name": "Tessory",
     "email": "hello@tessory.app"
@@ -9,7 +9,7 @@
     {
       "name": "wp-ops",
       "source": "./plugins/wp-ops",
-      "description": "WordPress operations for Claude: a site health brief, a broken-link audit, a safe update routine and a cache purge playbook. Read-only by default; anything that changes a site needs your confirmation and a backup check first."
+      "description": "Look after WordPress sites from Claude: a site health brief, a broken-link audit, a safe update routine and a cache purge. Read-only by default; anything that changes a site needs your yes for that change and a recent backup first."
     }
   ]
 }
