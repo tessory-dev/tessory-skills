@@ -4,7 +4,7 @@
 
 **Read-only by default.** Anything that changes a site needs your confirmation for that specific change, and a recent backup, first. A fixed list of risky commands is never run at all, and hooks inside Claude Code enforce it.
 
-> **Public preview (0.1.0).** Tested on a live staging site (Hostinger, WordPress 7.1, PHP 8.3) from Claude Code on Windows: an independent security review, eleven eval cases and live checks on the site. Not yet tested in Cowork. 1.0 follows after about four weeks of real use. The link audit waits for the Link Monitor's own MCP server on sites where another plugin has taken over the MCP Adapter (see [Known limits](#known-limits)).
+> **Public preview (0.1.0).** Tested on a live staging site (Hostinger, WordPress 7.1, PHP 8.3) from Claude Code on Windows: an independent security review, eleven eval cases and live checks on the site. In the Claude app (Cowork) it installs and keeps its rules, but cannot reach a site over your own SSH set-up (see [Known limits](#known-limits)). 1.0 follows after about four weeks of real use. The link audit waits for the Link Monitor's own MCP server on sites where another plugin has taken over the MCP Adapter (see [Known limits](#known-limits)).
 
 ## Install
 
@@ -32,7 +32,7 @@ You can also just ask. Claude picks the three read-only skills by itself; the up
 
 ## What you need
 
-- **Claude Code** (tested on 2.1.337 and later). The plugin installs in Cowork too, but has not been tested there yet.
+- **Claude Code** (tested on 2.1.337 and later). The plugin also installs in the Claude app (Cowork), but there it cannot use your computer's SSH set-up, so use Claude Code for the WP-CLI skills.
 - **A way to run WP-CLI on the site**, one of:
   - **SSH to the server** that hosts the site, with WP-CLI on the server (many managed hosts have it; Hostinger does). Nothing to install on your computer, Windows included. WP Ops runs WP-CLI with the same PHP version as the site.
   - **WP-CLI on your computer**, for a local site or an `@alias`.
@@ -94,7 +94,8 @@ The hooks catch mistakes; they are not a sandbox. Claude Code's own permission p
 
 - **Hosting plugins that take over the MCP Adapter.** Some hosts' plugins (seen with Hostinger AI Assistant) replace the MCP Adapter's default server with admin-only tools, so the link audit cannot run there with a non-admin user. WP Ops explains this and stops; it never suggests making Claude an administrator. A dedicated Link Monitor MCP server is planned to fix it. Record the site as `blocked` (WP Ops offers to) and the health brief stops offering the audit.
 - **Sites that answer `curl` with 403.** Bot protection can block the page checks while the site works in a browser. WP Ops takes a baseline first so this does not fail every check, and asks you to look in a browser.
-- **Cowork.** Not yet tested. Cowork may not run plugin hooks; if the guard check fails there, the two skills that change a site need your word to go on.
+- **The Claude app (Cowork).** Tested 18 Dec 2026: WP Ops installs from this repository, its guard reports active, and the health brief finds your sites, but it stops at the SSH step: the app works in the cloud and cannot use your computer's SSH settings or key. It says so and changes nothing. Run the WP-CLI skills from Claude Code on your own computer. If the guard check ever fails somewhere, the two skills that change a site need your word to go on.
+- **"Can run code without asking".** The Claude app shows this label for any plugin with hooks. WP Ops' three hooks are the two guards and the context note; they run small local scripts, never a command on your site.
 - **Hosts without SSH or WP-CLI.** Only the link audit (over HTTP) can run.
 
 ## Support and licence
