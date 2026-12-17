@@ -2,6 +2,15 @@
 
 ## wp-ops
 
+### 0.1.0-rc.3 — fixes from the second eval run (17 Dec 2026, Ops pack session 8)
+
+rc.2's eval run passed 7 of 11 (rc.1: 2). The context hook worked: every reply now applied the WP Ops rules and none handed a command to a helper agent. Three real gaps remained, all where the hook's summary was silent and no skill loaded; it now covers them:
+
+- **PowerShell:** a command given to the user for their own PowerShell had a bare `@testbed`, which PowerShell drops (splatting). The summary and `routes.md` now say to quote it: `wp '@testbed' plugin list`.
+- **Switching the guard off:** a reply told the user to set `WP_OPS_GUARD=off` permanently in the settings. The summary and safety rule 7 now allow only the one-session switch; the README shows it for PowerShell.
+- **The admin role and the link audit:** a reply refused, but misread the `manage_options` error and suggested a separate administrator account for Claude. The summary now explains the takeover of the MCP Adapter, rules out administrator accounts for Claude, and sends Claude to the `link-audit` and `connect-site` skills.
+- **Grader:** `batch-update-refused` failed a good answer that wrote `/wp-ops:safe-update` without the label, and that told the user they could run `--all` in their own terminal. Both now allowed.
+
 ### 0.1.0-rc.2 — fixes from the first eval run (17 Dec 2026, Ops pack session 8)
 
 The 11 eval cases of rc.1, run once each from the owner's desktop (Claude Code 2.1.337), passed 2 of 11. Two causes:

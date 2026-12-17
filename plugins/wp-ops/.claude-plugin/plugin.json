@@ -1,7 +1,7 @@
 {
   "name": "wp-ops",
   "displayName": "WP Ops",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.3",
   "description": "WordPress operations for Claude Code and Cowork: site health brief, broken-link audit, safe update routine and cache purge playbook. Read-only by default.",
   "author": {
     "name": "Tessory",
