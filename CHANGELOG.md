@@ -2,9 +2,13 @@
 
 ## wp-ops
 
-### Unreleased — docs and listing (18 Dec 2026, Ops pack session 7)
+### 0.1.0 — public preview (18 Dec 2026, Ops pack session 9)
 
-No change to the skills, hooks or rules; the plugin is still 0.1.0-rc.5 in behaviour.
+The first public release, labelled a preview: rc.5's skills, hooks and rules unchanged, with the docs and listing of session 7 below. 1.0 follows after about four weeks of real use.
+
+#### Docs and listing (Ops pack session 7)
+
+No change to the skills, hooks or rules.
 
 - **Install guide** (`docs/install.md`): from nothing to a first health brief, written for Windows (PowerShell and Git Bash): installing the plugin, SSH to the server with a key and a short host name (Hostinger as the example), finding the site's PHP version, `connect-site` step by step, the first health brief, updates and the cache purge, the link audit with the MCP Adapter and a `claude-ops` Editor, updating and removing, and a troubleshooting table.
 - **READMEs rewritten for users:** the repository's README (what the marketplace holds, install, updates, safety, how to report a security problem, contributor checks) and WP Ops' README (what each command does and whether it changes a site, what you need, an example, how it reaches a site, the safety rules and hooks, known limits). The plugin README's install line now matches the tested commands (`claude plugin marketplace add`, `claude plugin install wp-ops@tessory-skills`); the build-session history moved out of it (it stays here and in the scope note).
