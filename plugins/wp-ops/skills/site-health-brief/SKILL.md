@@ -52,12 +52,27 @@ Notes:
 
 ## Step 4: report
 
-In plain words, worst first:
+**Counts first.** Every number in the report is a count of rows you list in it. Before writing anything, count the pending updates from the raw results of Step 2, separately:
+
+- plugins whose `update` is `available`;
+- themes whose `update` is `available`;
+- WordPress itself (`core check-update` returned at least one release);
+- plugins or themes whose `update` is `unavailable`: a newer version exists but WP-CLI cannot install it (usually a premium plugin without an active licence). List these on their own; they are not in the other counts.
+
+Use the same numbers in the headline, the sections and the next steps, and recount the rows of each table before you write its total. If a number and its list disagree, the list is right: fix the number.
+
+Then, in plain words, worst first:
 
 1. One line: the site, production or staging, and the overall state.
 2. **Critical**, then **Needs attention**, each with what it means and what to do.
 3. **Fine**, as one short list.
 4. Anything that could not be checked, and why.
-5. Next steps: for pending updates, tell the user to type `/wp-ops:safe-update <label>`. It runs only when the user types it, so it may not appear among the skills you can see; it is installed with WP Ops all the same. If the Link Monitor is installed, offer `link-audit`.
+5. Next steps:
+   - For pending updates, tell the user to type `/wp-ops:safe-update <label>`. It runs only when the user types it, so it may not appear among the skills you can see; it is installed with WP Ops all the same.
+   - The link audit, **only if** the plugin list shows `tessory-link-monitor` as active. Then go by the site's `link_audit` value in `~/.wp-ops/sites.json` (`routes.md` section 2):
+     - `ready`: offer `link-audit`.
+     - `blocked`: do not offer it. Say in one line that the link audit cannot run on this site yet, because another plugin has taken over the MCP Adapter's default server, and that a dedicated Link Monitor MCP server is planned.
+     - not recorded: say the link audit needs the site's MCP connection, and offer `connect-site` (Step 4) to set it up and check it.
+   - If the Link Monitor is not active, do not mention the link audit.
 
 Never fix anything from this skill.
